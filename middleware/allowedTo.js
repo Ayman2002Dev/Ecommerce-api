@@ -1,4 +1,4 @@
-const statusText = require("../utils/statustext");
+import statusText from "../utils/statustext.js";
 
 const allowedTo = (...roles) => {
   return (req, res, next) => {
@@ -14,4 +14,4 @@ const allowedTo = (...roles) => {
   };
 };
 
-module.exports = allowedTo;
+export default allowedTo;

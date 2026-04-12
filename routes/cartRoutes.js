@@ -1,6 +1,6 @@
-const express = require("express");
-const cartControllers = require("../controller/cartControllers");
-const authMiddleware = require("../middleware/authMiddleware");
+import express from "express";
+import * as cartControllers from "../controller/cartControllers.js";
+import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
@@ -13,4 +13,4 @@ router.route("/").post(authMiddleware, cartControllers.addItem);
 // Update Item In Cart
 router.route("/").patch(authMiddleware, cartControllers.updateItem);
 
-module.exports = router;
+export default router;

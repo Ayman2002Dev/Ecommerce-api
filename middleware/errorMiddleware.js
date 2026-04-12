@@ -6,4 +6,4 @@ const errorMiddleware = (asyncFn) => {
   };
 };
 
-module.exports = errorMiddleware;
+export default errorMiddleware;

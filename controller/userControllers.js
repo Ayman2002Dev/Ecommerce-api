@@ -1,11 +1,9 @@
-const userDB = require("../models/userModels");
-const statusText = require("../utils/statustext");
-const errorMiddleware = require("../middleware/errorMiddleware");
-
-require("dotenv").config();
+import userDB from "../models/userModels.js";
+import statusText from "../utils/statustext.js";
+import errorMiddleware from "../middleware/errorMiddleware.js";
 
 // Get all Users
-const getAllUsers = errorMiddleware(async (req, res) => {
+export const getAllUsers = errorMiddleware(async (req, res) => {
   const users = await userDB
     .find()
     .select("-Password -__v -_id -token -password");
@@ -20,7 +18,7 @@ const getAllUsers = errorMiddleware(async (req, res) => {
 });
 
 // Profile
-const profile = errorMiddleware(async (req, res) => {
+export const profile = errorMiddleware(async (req, res) => {
   const user = await userDB
     .findById(req.user.id)
     .select("-Password -__v -_id -token");
@@ -35,7 +33,7 @@ const profile = errorMiddleware(async (req, res) => {
 });
 
 // Update Profile
-const updateProfile = errorMiddleware(async (req, res) => {
+export const updateProfile = errorMiddleware(async (req, res) => {
   console.log(req.file);
 
   const user = await userDB.findByIdAndUpdate(req.user.id, {
@@ -57,13 +55,3 @@ const updateProfile = errorMiddleware(async (req, res) => {
     .status(200)
     .json({ status: statusText.SUCCESS, message: "User Updated Successfuly" });
 });
-
-// Update User by ID
-
-// Delete User by ID
-
-module.exports = {
-  getAllUsers,
-  profile,
-  updateProfile,
-};

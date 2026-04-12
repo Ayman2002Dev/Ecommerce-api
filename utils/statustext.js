@@ -3,4 +3,5 @@ const statusText = {
   FAIL: "FAIL",
   ERROR: "ERROR",
 };
-module.exports = statusText;
+
+export default statusText;

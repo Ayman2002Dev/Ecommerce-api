@@ -1,22 +1,13 @@
-const express = require("express");
-const userControllers = require("../controller/userControllers");
-const authMiddleware = require("../middleware/authMiddleware");
-const allowedTo = require("../middleware/allowedTo");
-const multer = require("multer");
-const { CloudinaryStorage } = require("multer-storage-cloudinary");
-const cloudinary = require("../config/cloudinary");
+import express from "express";
+import multer from "multer";
+import * as userControllers from "../controller/userControllers.js";
+import authMiddleware from "../middleware/authMiddleware.js";
+import allowedTo from "../middleware/allowedTo.js";
 
 const router = express.Router();
 
-const storage = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: {
-    folder: "users",
-    allowed_formats: ["jpg", "png", "jpeg", "webp"],
-  },
-});
-
-const upload = multer({ storage });
+const storage = multer.memoryStorage();
+export const upload = multer({ storage });
 
 // Get all Users
 router
@@ -31,4 +22,4 @@ router
 
 // Delete User by ID
 
-module.exports = router;
+export default router;

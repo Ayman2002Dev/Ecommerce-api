@@ -1,5 +1,5 @@
-const jwt = require("jsonwebtoken");
-const statusText = require("../utils/statustext");
+import jwt from "jsonwebtoken";
+import statusText from "../utils/statustext.js";
 
 const authMiddleware = (req, res, next) => {
   const authHeaders = req.headers.authorization;
@@ -21,4 +21,4 @@ const authMiddleware = (req, res, next) => {
   }
 };
 
-module.exports = authMiddleware;
+export default authMiddleware;

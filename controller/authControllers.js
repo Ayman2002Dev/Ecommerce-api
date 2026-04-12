@@ -1,15 +1,11 @@
-const userDB = require("../models/userModels");
-const statusText = require("../utils/statustext");
-const errorMiddleware = require("../middleware/errorMiddleware");
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
-const generateToken = require("../utils/generateToken");
-const passport = require("passport");
-const session = require("express-session");
-const { Strategy: GoogleStrategy } = require("passport-google-oauth20");
+import bcrypt from "bcryptjs";
+import userDB from "../models/userModels.js";
+import statusText from "../utils/statustext.js";
+import errorMiddleware from "../middleware/errorMiddleware.js";
+import generateToken from "../utils/generateToken.js";
 
 // Register
-const register = errorMiddleware(async (req, res) => {
+export const register = errorMiddleware(async (req, res) => {
   const { firstName, lastName, email, password } = req.body;
 
   if (!firstName || !lastName || !email || !password) {
@@ -50,7 +46,7 @@ const register = errorMiddleware(async (req, res) => {
 });
 
 // Login
-const login = errorMiddleware(async (req, res) => {
+export const login = errorMiddleware(async (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
@@ -97,8 +93,3 @@ const login = errorMiddleware(async (req, res) => {
     .status(200)
     .json({ status: statusText.SUCCESS, data: { user: currentUser } });
 });
-
-module.exports = {
-  register,
-  login,
-};

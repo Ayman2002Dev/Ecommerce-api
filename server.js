@@ -1,17 +1,19 @@
-const express = require("express");
-require("dotenv").config();
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import passport from "passport";
+import session from "express-session";
+import { Strategy as GoogleStrategy } from "passport-google-oauth20";
+import connectDB from "./config/db.js";
+import statusText from "./utils/statustext.js";
+import productRouters from "./routes/productRoutes.js";
+import userRouters from "./routes/userRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
+import cartRoutes from "./routes/cartRoutes.js";
+
+dotenv.config();
 
 const app = express();
-const cors = require("cors");
-const connectDB = require("./config/db");
-const statusText = require("./utils/statustext");
-const productRouters = require("./routes/productRoutes");
-const userRouters = require("./routes/userRoutes");
-const authRoutes = require("./routes/authRoutes");
-const cartRoutes = require("./routes/cartRoutes");
-const passport = require("passport");
-const session = require("express-session");
-const { Strategy: GoogleStrategy } = require("passport-google-oauth20");
 
 app.use(express.json());
 app.use(cors());
@@ -28,7 +30,7 @@ app.use(
     secret: process.env.JWT_SECRET,
     resave: false,
     saveUninitialized: false,
-  })
+  }),
 );
 
 app.use(passport.initialize());
@@ -46,8 +48,8 @@ passport.use(
       console.log(refreshToken);
 
       return done(null, profile);
-    }
-  )
+    },
+  ),
 );
 
 passport.serializeUser((user, done) => {
@@ -71,6 +73,6 @@ app.use((err, req, res, next) => {
     .json({ status: statusText.ERROR, message: "Something went wrong!" });
 });
 
-app.listen(process.env.PORT || 3000, (req, res) => {
+app.listen(process.env.PORT || 3000, () => {
   console.log(`Server is running on port ${process.env.PORT || 3000}`);
 });

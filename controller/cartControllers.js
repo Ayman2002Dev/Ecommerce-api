@@ -1,9 +1,9 @@
-const errorMiddleware = require("../middleware/errorMiddleware");
-const cartDB = require("../models/cartModels");
-const statusText = require("../utils/statustext");
+import errorMiddleware from "../middleware/errorMiddleware.js";
+import cartDB from "../models/cartModels.js";
+import statusText from "../utils/statustext.js";
 
 //Add Item To Cart
-const addItem = errorMiddleware(async (req, res) => {
+export const addItem = errorMiddleware(async (req, res) => {
   const { productId, quantity } = req.body;
 
   const currentUser = req.user;
@@ -32,11 +32,11 @@ const addItem = errorMiddleware(async (req, res) => {
   const cart = await cartDB
     .findOne({ user: req.user.id })
     .populate("items.products");
-  res.json({ data: { currentUser } });
+  res.status(201).json({ status: statusText.SUCCESS, data: { cart } });
 });
 
 // Get Cart
-const getCart = errorMiddleware(async (req, res) => {
+export const getCart = errorMiddleware(async (req, res) => {
   const currentUser = req.user;
   if (!currentUser) {
     return res
@@ -59,7 +59,7 @@ const getCart = errorMiddleware(async (req, res) => {
 });
 
 // Update Item   مراجعة الجزء بتاع التحديث
-const updateItem = errorMiddleware(async (req, res) => {
+export const updateItem = errorMiddleware(async (req, res) => {
   const { productId, quantity } = req.body;
   const currentUser = req.user;
 
@@ -101,9 +101,3 @@ const updateItem = errorMiddleware(async (req, res) => {
 });
 
 // Remove from Cart:
-
-module.exports = {
-  getCart,
-  addItem,
-  updateItem,
-};

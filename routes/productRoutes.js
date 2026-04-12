@@ -1,24 +1,13 @@
-const express = require("express");
-const productControllers = require("../controller/productControllers");
-const authMiddleware = require("../middleware/authMiddleware");
-const allowedTo = require("../middleware/allowedTo");
-const multer = require("multer");
-require("dotenv").config();
-const CloudinaryStorage =
-  require("multer-storage-cloudinary").CloudinaryStorage;
-const cloudinary = require("../config/cloudinary");
+import express from "express";
+import multer from "multer";
+import * as productControllers from "../controller/productControllers.js";
+import authMiddleware from "../middleware/authMiddleware.js";
+import allowedTo from "../middleware/allowedTo.js";
 
 const router = express.Router();
 
-const storage = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: {
-    folder: "products",
-    allowed_formats: ["jpg", "png", "jpeg", "webp"],
-  },
-});
-
-const upload = multer({ storage });
+const storage = multer.memoryStorage();
+export const upload = multer({ storage });
 
 // Search products
 router.route("/search").get(authMiddleware, productControllers.searchProducts);
@@ -33,7 +22,7 @@ router
     authMiddleware,
     allowedTo("ADMIN"),
     upload.single("image"),
-    productControllers.createProuct
+    productControllers.createProuct,
   );
 
 // Delete all products
@@ -41,7 +30,7 @@ router.delete(
   "/all",
   authMiddleware,
   allowedTo("ADMIN"),
-  productControllers.deleteAllProducts
+  productControllers.deleteAllProducts,
 );
 
 // Get a single product by ID
@@ -55,7 +44,7 @@ router
   .patch(
     authMiddleware,
     allowedTo("ADMIN"),
-    productControllers.UpdateProductById
+    productControllers.UpdateProductById,
   );
 
 // Delete a product by ID
@@ -64,7 +53,7 @@ router
   .delete(
     authMiddleware,
     allowedTo("ADMIN"),
-    productControllers.deleteProductById
+    productControllers.deleteProductById,
   );
 
-module.exports = router;
+export default router;

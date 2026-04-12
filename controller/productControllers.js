@@ -1,9 +1,9 @@
-const errorMiddleware = require("../middleware/errorMiddleware");
-const productsDB = require("../models/productModels");
-const statusText = require("../utils/statustext");
-const cloundinary = require("../config/cloudinary");
+import errorMiddleware from "../middleware/errorMiddleware.js";
+import productsDB from "../models/productModels.js";
+import statusText from "../utils/statustext.js";
+import cloudinary from "../config/cloudinary.js";
 // Get All Products
-const getAllProducts = errorMiddleware(async (req, res) => {
+export const getAllProducts = errorMiddleware(async (req, res) => {
   const products = await productsDB.find();
 
   if (products.length === 0) {
@@ -16,7 +16,7 @@ const getAllProducts = errorMiddleware(async (req, res) => {
 });
 
 // Get a single product by ID
-const getProductById = errorMiddleware(async (req, res, next) => {
+export const getProductById = errorMiddleware(async (req, res) => {
   const product = await productsDB.findById(req.params.productId);
   if (!product) {
     return res
@@ -28,7 +28,7 @@ const getProductById = errorMiddleware(async (req, res, next) => {
 });
 
 // Create a new product
-const createProuct = errorMiddleware(async (req, res) => {
+export const createProuct = errorMiddleware(async (req, res) => {
   const { title, price, description, category, stock } = req.body;
 
   if (!title || !price || !description || !category || !stock) {
@@ -57,14 +57,14 @@ const createProuct = errorMiddleware(async (req, res) => {
 });
 
 // Update a product by ID
-const UpdateProductById = errorMiddleware(async (req, res) => {
+export const UpdateProductById = errorMiddleware(async (req, res) => {
   const product = await productsDB.findByIdAndUpdate(
     req.params.productId,
     { $set: req.body },
-    { new: true }
+    { new: true },
   );
   if (!product) {
-    res
+    return res
       .status(404)
       .json({ status: statusText.FAIL, message: "Product Not Found" });
   }
@@ -72,7 +72,7 @@ const UpdateProductById = errorMiddleware(async (req, res) => {
 });
 
 // Delete a product by ID
-const deleteProductById = errorMiddleware(async (req, res) => {
+export const deleteProductById = errorMiddleware(async (req, res) => {
   const product = await productsDB.findByIdAndDelete(req.params.productId);
 
   if (!product) {
@@ -81,7 +81,7 @@ const deleteProductById = errorMiddleware(async (req, res) => {
       .json({ status: statusText.FAIL, message: "Product Not Found" });
   }
 
-  await cloundinary.uploader.destroy(product.image.public_id);
+  await cloudinary.uploader.destroy(product.image.public_id);
   res.status(200).json({
     status: statusText.SUCCESS,
     message: "Product Deleted Successfully",
@@ -89,7 +89,7 @@ const deleteProductById = errorMiddleware(async (req, res) => {
 });
 
 // Delete all products
-const deleteAllProducts = errorMiddleware(async (req, res) => {
+export const deleteAllProducts = errorMiddleware(async (req, res) => {
   const count = await productsDB.countDocuments();
   if (count === 0) {
     return res.status(404).json({
@@ -105,13 +105,14 @@ const deleteAllProducts = errorMiddleware(async (req, res) => {
 });
 
 // Search Products by title
-const searchProducts = errorMiddleware(async (req, res) => {
+export const searchProducts = errorMiddleware(async (req, res) => {
   const { title } = req.query;
 
   if (!title) {
-    return res
-      .status(statusText.FAIL)
-      .json({ message: "Please provide a title to search" });
+    return res.status(400).json({
+      status: statusText.FAIL,
+      message: "Please provide a title to search",
+    });
   }
 
   const products = await productsDB.find({
@@ -126,13 +127,3 @@ const searchProducts = errorMiddleware(async (req, res) => {
   }
   res.status(200).json({ status: statusText.SUCCESS, data: { products } });
 });
-
-module.exports = {
-  getAllProducts,
-  createProuct,
-  getProductById,
-  UpdateProductById,
-  deleteProductById,
-  deleteAllProducts,
-  searchProducts,
-};
